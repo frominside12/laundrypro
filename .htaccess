@@ -1,0 +1,36 @@
+# LaundryPro - Apache .htaccess
+Options -Indexes
+
+# Blokir akses langsung ke folder sensitif
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Redirect ke HTTPS (aktifkan jika sudah ada SSL)
+  # RewriteCond %{HTTPS} off
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Larang akses langsung ke includes/
+  RewriteRule ^includes/ - [F,L]
+
+  # Larang akses langsung ke python/
+  RewriteRule ^python/ - [F,L]
+</IfModule>
+
+# Proteksi file config
+<Files "config.php">
+  Order Allow,Deny
+  Deny from all
+</Files>
+
+# Security headers
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP settings
+<IfModule mod_php7.c>
+  php_value session.cookie_httponly 1
+  php_value session.use_strict_mode 1
+</IfModule>
